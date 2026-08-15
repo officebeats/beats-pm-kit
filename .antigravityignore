@@ -1,15 +1,7 @@
-# Antigravity Ignore
-# ========================================
-# PERFORMANCE OPTIMIZATION
-# ========================================
-# These patterns control what the AI indexes on startup.
-# Goal: Keep context window lean, load data on-demand.
-#
-# NOTE: This does NOT prevent access—the AI can still
-# read these files when explicitly asked.
-# ========================================
+# Antigravity ignore patterns
+# Generated locally by `system/scripts/sync_cli_adapters.py` from
+# `.agent/ignore-manifest.txt`. Edit the manifest, then rerun the script.
 
-# Standard dev excludes
 node_modules/
 dist/
 build/
@@ -17,56 +9,42 @@ build/
 .DS_Store
 Thumbs.db
 .venv/
-
-# Large media files
+__pycache__/
+.pytest_cache/
+*.pyc
+*.bak
+*.log
 *.mp4
 *.mov
 *.wav
 *.mp3
 *.zip
 *.tar.gz
-
-# ========================================
-# SYMLINK DOUBLE-SCAN PREVENTION
-# ========================================
-# .agent/ is the SINGLE canonical source of truth.
-# All of these are symlinks back to .agent/ and cause
-# 2x-6x duplicate scanning of agents, skills, workflows.
-# Blocking them saves ~500KB+ of redundant indexing.
-#
-# Works on macOS/Linux (real symlinks) and Windows
-# (where Git stores symlinks as text files unless
-# core.symlinks=true).
+* 2
+* 2.*
 .agents/
 _agent/
 _agents/
-
-# .gemini/ subdirs are symlinks to .agent/ content
 .gemini/agents/
 .gemini/skills/
 .gemini/workflows/
 .gemini/templates/
-
-# .claude/ contains symlinks to .agent/ content
 .claude/
-
-# .kilocode/ contains symlinks to .agent/ content
 .kilocode/
-
-# ========================================
-# NON-ESSENTIAL ROOT FILES
-# ========================================
-# Reference docs — AI can read on-demand if asked
+.smart-env/
+.graph-refactor/
+.obsidian/
+.beats/cache/
+system/cache/
+tmp/
+scratch/
+outputs/
+artifacts/
 AGENT_FLOW.md
 README.md
 CHANGELOG.md
 Feb24.md
 Feb25.md
-
-# ========================================
-# SYSTEM BUILD ARTIFACTS & TOOLING
-# ========================================
-# These are apps/tools, not PM working files
 system/task-viewer/
 system/docs-site/
 system/pm-dashboard/
@@ -76,26 +54,10 @@ system/extensions/
 system/examples/
 system/reports/
 system/debug_schema.txt
-
-# ----------------------------------------
-# LARGE DATA FOLDERS (Exclude from initial indexing)
-# ----------------------------------------
+Z Archive/
+0. Incoming/raw/
 /3. Meetings/archive/**
 !/3. Meetings/archive/.gitkeep
-
-# ----------------------------------------
-# ACTIVE WORKING FILES (ALWAYS ACCESSIBLE)
-# ----------------------------------------
-# These are intentionally NOT ignored:
-# - SETTINGS.md, STATUS.md
-# - .agent/ (canonical — single scan)
-# - .gemini/GEMINI.md (rules — needed by Gemini runtime)
-# - system/scripts/, system/config.json
-# - Folders 1-5 (PM working data)
-
-# ----------------------------------------
-# LEGACY FOLDERS (DELETED - IGNORE IF PRESENT)
-# ----------------------------------------
 /BUGS/
 /CRITICAL/
 /DATA/

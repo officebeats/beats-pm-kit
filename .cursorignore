@@ -1,0 +1,70 @@
+# Cursor ignore patterns
+# Generated locally by `system/scripts/sync_cli_adapters.py` from
+# `.agent/ignore-manifest.txt`. Edit the manifest, then rerun the script.
+
+node_modules/
+dist/
+build/
+.git/
+.DS_Store
+Thumbs.db
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.bak
+*.log
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.zip
+*.tar.gz
+* 2
+* 2.*
+.agents/
+_agent/
+_agents/
+.gemini/agents/
+.gemini/skills/
+.gemini/workflows/
+.gemini/templates/
+.claude/
+.kilocode/
+.smart-env/
+.graph-refactor/
+.obsidian/
+.beats/cache/
+system/cache/
+tmp/
+scratch/
+outputs/
+artifacts/
+AGENT_FLOW.md
+README.md
+CHANGELOG.md
+Feb24.md
+Feb25.md
+system/task-viewer/
+system/docs-site/
+system/pm-dashboard/
+system/dashboard/
+system/test_logs/
+system/extensions/
+system/examples/
+system/reports/
+system/debug_schema.txt
+Z Archive/
+0. Incoming/raw/
+/3. Meetings/archive/**
+!/3. Meetings/archive/.gitkeep
+/BUGS/
+/CRITICAL/
+/DATA/
+/MEETINGS/
+/PEOPLE/
+/PROJECTS/
+/STRATEGY/
+/_INBOX/
+/_QUEUE/
+/00-DROP-FILES-HERE-00/
