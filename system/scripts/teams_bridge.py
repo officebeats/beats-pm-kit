@@ -5,12 +5,35 @@ import sys
 import os
 
 def get_clipboard_text():
-    """Get text from macOS clipboard using pbpaste."""
+    """Get text from clipboard (Windows via PowerShell Get-Clipboard, macOS via pbpaste, Linux via xclip)."""
+    if sys.platform == "win32":
+        try:
+            result = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", "Get-Clipboard"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                return result.stdout.strip()
+        except Exception:
+            pass
     try:
-        result = subprocess.run(["pbpaste"], capture_output=True, text=True)
+        result = subprocess.run(["pbpaste"], capture_output=True, text=True, timeout=5)
         if result.returncode == 0 and result.stdout.strip():
             return result.stdout.strip()
-    except:
+    except Exception:
+        pass
+    try:
+        result = subprocess.run(
+            ["xclip", "-selection", "clipboard", "-o"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except Exception:
         pass
     return None
 

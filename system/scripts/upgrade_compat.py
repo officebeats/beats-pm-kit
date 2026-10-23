@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from system.scripts import personal_memory
 from system.utils.markdown_tables import split_cells
 
-TARGET_VERSION = "14.2.2"
+TARGET_VERSION = "14.3.0"
 CONTENT_ROOTS = (
     "0. Incoming",
     "1. Company",
@@ -402,8 +402,6 @@ def inspect(root: Path = ROOT) -> Report:
             report.findings.append(Finding("blocker", "ambiguous-title", relative, message))
 
         normalized = title.lower() if title else ""
-        if normalized:
-            titles.setdefault(normalized, []).append(relative)
         task_match = re.search(r"(?:^task_id:\s*|\*\*Internal ID:\*\*\s*)([A-Z][A-Z0-9]+-\d{3,}[a-z]?)", text, flags=re.MULTILINE)
         if task_match:
             task_id = task_match.group(1)

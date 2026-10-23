@@ -49,73 +49,70 @@ requirements.txt
 # ----------------------------------------
 # 2. PROCESSED DATA FOLDERS (FULL PRIVACY)
 # ----------------------------------------
-# Strategy: Ignore ALL files in these folders, keep directories.
-# The pattern "folder/**" ignores all contents recursively.
-# The pattern "!folder/**/" preserves directory structure.
-# The pattern "!folder/**/.gitkeep" preserves .gitkeep files.
+# Strategy: Ignore ALL files and client subfolders in these folders;
+# keep ONLY the core kit skeleton .gitkeep files.
 
 # 0. Incoming (raw intake)
 /0. Incoming/**
 !/0. Incoming/
 !/0. Incoming/.gitkeep
-!/0. Incoming/**/
-!/0. Incoming/**/.gitkeep
+!/0. Incoming/archive/
+!/0. Incoming/archive/.gitkeep
+!/0. Incoming/staging/
+!/0. Incoming/staging/.gitkeep
 
 # 1. Company (profiles, strategy)
 /1. Company/**
 !/1. Company/
 !/1. Company/.gitkeep
-!/1. Company/**/
-!/1. Company/**/.gitkeep
 
-# 2. Products (PRDs, initiatives, bugs)
+# 2. Products (PRDs, initiatives, specs)
 /2. Products/**
 !/2. Products/
 !/2. Products/.gitkeep
-!/2. Products/**/
-!/2. Products/**/.gitkeep
 
 # 3. Meetings (notes, briefs, transcripts)
 /3. Meetings/**
 !/3. Meetings/
 !/3. Meetings/.gitkeep
-!/3. Meetings/**/
-!/3. Meetings/**/.gitkeep
+!/3. Meetings/daily-briefs/
+!/3. Meetings/daily-briefs/.gitkeep
+!/3. Meetings/transcripts/
+!/3. Meetings/transcripts/.gitkeep
+!/3. Meetings/weekly-digests/
+!/3. Meetings/weekly-digests/.gitkeep
 
 # 4. People (stakeholder directory)
 /4. People/**
 !/4. People/
 !/4. People/.gitkeep
-!/4. People/**/
-!/4. People/**/.gitkeep
 
-# 5. Trackers (bugs, boss-requests, projects)
+# 5. Trackers (tasks, workstreams, projects)
 /5. Trackers/**
 !/5. Trackers/
 !/5. Trackers/.gitkeep
-!/5. Trackers/**/
-!/5. Trackers/**/.gitkeep
+!/5. Trackers/archive/
+!/5. Trackers/archive/.gitkeep
+
+# 6. Resources (reference materials & local Obsidian graph index)
+/6. Resources/**
+!/6. Resources/
+!/6. Resources/.gitkeep
 
 # 6. SOPs (local standard operating procedures, runbooks, examples)
 /6. SOPs/**
 !/6. SOPs/
 !/6. SOPs/.gitkeep
-!/6. SOPs/**/
-!/6. SOPs/**/.gitkeep
 
 # 7. Partners (technology & channel partners — contracts, contacts, runbooks)
 /7. Partners/**
 !/7. Partners/
 !/7. Partners/.gitkeep
-!/7. Partners/**/
-!/7. Partners/**/.gitkeep
 
-# 8. Clients (health plans, health systems — accounts, contacts, expansions)
+# 8. Clients (client engagements — accounts, contacts, workstreams)
 /8. Clients/**
 !/8. Clients/
 !/8. Clients/.gitkeep
-!/8. Clients/**/
-!/8. Clients/**/.gitkeep
 
 # ----------------------------------------
 # 3. USER CONFIGURATION (SENSITIVE)
@@ -133,7 +130,13 @@ requirements.txt
 /tests/security_scan.sh
 *.csv
 *.pdf
-/*-Prior-Auth-MVP-PID.md
+*.docx
+*.pptx
+*.xlsx
+*.html
+*.ps1
+*.bat
+*.vbs
 /test_playwright_edge.py
 /system/scripts/workstream_backfill.py
 /.agent/workflows/*-weekly-update.md
@@ -241,17 +244,11 @@ requirements.txt
 /system/test_logs/**
 /system/debug_logs/**
 
-# Local Obsidian direct-vault navigation state
-/6. Resources/obsidian/
-
 # ----------------------------------------
 # 7. LOCAL-ONLY TOOLS (PRIVACY)
 # ----------------------------------------
 # Career Kit (Job Hunt Engine) - Private Use Only
 /6. Career/**
-Feb24.md
-Feb25.md
-
 # Build artifacts
 system/task-viewer/.next/
 system/task-viewer/node_modules/
@@ -302,7 +299,55 @@ system/task-viewer/node_modules/
 *_work/
 *.inspect.ndjson
 
-# Personal working drafts and person-specific local tooling (never publish)
+# Personal working drafts, QA suites, and local-only tooling (never publish)
 /drafts/
 /system/scripts/validate_*_weekly_artifacts.py
+/system/scripts/build_executive_brief.py
+/system/scripts/build_social_listening_brief.py
+/system/scripts/muse_orca_relay.py
+/system/scripts/upload_dpr_to_notebooklm.py
+/system/qa/
+/orca-runs/
+/digests/
+/mailbox/
+/reference/
+/out/
+/screenshots/
+/temp_browser_profile/
+/exported_test_*/
+/antigravity-run-*/
+/Claude outputs/
+/Task-Master/
+/_omp/
 /.opencode/
+/scratch_*.py
+/temp_*
+/api_results_summary.json
+/execute_*.py
+/*.task.md
+/*_GUIDE.md
+/*_BUG*.md
+/*_RESULTS.md
+/*_NOTICE*.md
+/*_MAP.md
+/*_SUITE*.md
+/*_PLAN*.md
+/*_BACKLOG.md
+/*_BRIEF*.md
+/*_PACK.md
+/*_ANALYSIS.md
+/*_REQUIREMENTS.md
+/*_DRAFT.md
+/HANDOFF*.md
+/ORCA_PROTOCOL.md
+/SOCIAL_INTEGRATION_OPTIONS.md
+/202[0-9]-*.md
+/*_Frames/
+/RA
+/*_bundle.js
+/*_before.png
+/c.innerHTML*
+/lower.includes*
+/td.innerText*
+/\{\}
+/Users*

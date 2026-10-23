@@ -5,29 +5,34 @@ description: Create comprehensive test scenarios from user stories with test obj
 
 > **Runtime Compatibility**: Use the active runtime and its positively detected capabilities; inherit its model unless an evaluated local promotion exists.
 
-# Test Scenarios
+# Test Scenarios & QA Testing Excellence
 
-Create comprehensive test scenarios from user stories with test objectives, starting conditions, user roles, step-by-step test actions, and expected outcomes.
+Create comprehensive, scientifically grounded test scenarios from user stories or bug tickets with test objectives, starting conditions, realistic domain data, step-by-step actions, and verifiable visual outcomes.
 
-**Use when:** Writing QA test cases, creating test plans, defining acceptance test scenarios, or validating user story implementations.
+> **Standard Compliance**: All test planning, live execution, and reporting must adhere to `.agent/rules/QA_TESTING_EXCELLENCE.md`.
+
+**Use when:** Writing QA test cases, creating test plans, validating bug reports, conducting regression audits, or validating feature implementations across any product.
 
 **Arguments:**
 - `$PRODUCT`: The product or system name
-- `$USER_STORY`: The user story to test (title and acceptance criteria)
-- `$CONTEXT`: Additional testing context or constraints
+- `$USER_STORY` / `$BUG_TICKET`: The user story or bug ticket to test (title, repro steps, dev notes)
+- `$CONTEXT`: Additional testing context, constraints, or developer hypotheses
 
-## Step-by-Step Process
+## Core Testing Protocol
 
-1. **Review the user story** and acceptance criteria
-2. **Define test objectives** - What specific behavior to validate
-3. **Establish starting conditions** - System state, data setup, configurations
-4. **Identify user roles** - Who performs the test actions
-5. **Create test steps** - Break down interactions step-by-step
-6. **Define expected outcomes** - Observable results after each step
-7. **Consider edge cases** - Invalid inputs, boundary conditions
-8. **Output detailed test scenarios** - Ready for QA execution
+1. **First-Principles Domain Benchmarking**: Never test with lazy or arbitrary data. Research authoritative domain benchmarks (industry standards, university extensions, real-world user metrics) to establish realistic operating envelopes and threshold conditions (e.g. 2-4 week depletion horizons).
+2. **Review User Story or Dev Notes**: If testing against a developer recommendation or bug ticket, directly test the engineer's hypothesis under their exact specified prerequisites.
+3. **Define Test Objectives**: What specific user behavior or automated threshold to validate.
+4. **Establish Calibrated Starting Conditions**: Realistic system state, herd/user data, silo/storage capacities, and permissions.
+5. **Execute Step-by-Step with Screen Proof**: For every step, execute real actions on the live interface and capture `before.png`, `during.png`, and `after.png` screenshots.
+6. **Analyze Defects in Plain English (Layman's Guide)**: If a test fails, write a zero-jargon explanation of why it failed, accompanied by an explicit **What We Expected** vs. **What We Actually Saw** comparison.
+7. **Categorize Root Cause**:
+   - *Active Code / UI Defect*: Missing fields, broken forms, unhandled client exceptions.
+   - *UAT Data Gating*: Algorithm works, but test data seeds or unconfigured profiles prevent automated triggers.
+   - *Architectural / UX Gap*: System logic is coupled to asynchronous batch jobs instead of supporting direct on-demand user actions.
+8. **Deliver Multi-Tiered Reporting**: Produce a standalone interactive visual HTML report (`qa_execution_report.html`) + companion executive markdown briefing with ready-to-paste issue tracker responses.
 
-## Scenario Template
+## Scenario & Defect Analysis Template
 
 **Test Scenario:** [Clear scenario name]
 
@@ -49,8 +54,15 @@ Create comprehensive test scenarios from user stories with test objectives, star
 **Expected Outcomes:**
 - [Observable result 1]
 - [Observable result 2]
-- [Observable result 3]
 
+**Defect Analysis (Mandatory if Test Fails):**
+- **Layman's Guide ("Why This Failed"):** [Plain-English explanation of why this was deemed a fail, grounding it in the daily operational reality of the user]
+- **Side-by-Side Comparison:**
+  - **What We Expected:** [Explicit description of expected flawless behavior]
+  - **What We Actually Saw:** [Exact bug, missing input, unhandled state, or data blocker observed on screen]
+- **Root Cause Classification:** [Active Code / UI Defect | UAT Data Gating | Architectural / UX Gap]
+- **Screenshot Evidence & Guide:** [Path to screenshot (e.g. `system/qa/evidence/TC-01/during.png`) with instructions on what to inspect]
+- **Engineering Action / Dev Note:** [Respectful, code-grounded recommendation or response to developer note]
 ## Example Test Scenario
 
 **Test Scenario:** View Recently Viewed Products on Product Page
@@ -81,13 +93,10 @@ Create comprehensive test scenarios from user stories with test objectives, star
 
 ## Output Deliverables
 
-- Comprehensive test scenarios for each acceptance criterion
-- Clear test objectives aligned with user story intent
-- Detailed step-by-step test actions
-- Observable expected outcomes after each step
-- Edge case and error scenario coverage
-- Ready for QA team execution and documentation
-
+1. **Interactive Visual HTML Report**: Standalone MBB/FAANG-grade HTML report featuring KPI metrics, layman defect containers, side-by-side comparisons, and clickable screenshot galleries.
+2. **Companion Executive Markdown Briefing**: Portable markdown summary (`.md`) with structured status tables, authoritative citations, reproduction steps, and ready-to-paste issue tracker responses.
+3. **Synchronized Test Ledger**: Master CSV / Excel test sheet updated with exact repro steps, prerequisites, and defect ticket links.
+4. **Verifiable Screenshot Archive**: Dedicated directory containing before, during, and after screenshots for all executed steps.
 ## Engineering Test Generation (Unit/Integration)
 
 When generating code-level tests (Unit or Integration), follow this workflow:

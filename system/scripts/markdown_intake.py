@@ -121,12 +121,12 @@ def convert_file(
     temporary_path = Path(temporary_name)
 
     try:
+        command_argv = list(command)
+        if command_argv and command_argv[0].endswith(".py"):
+            command_argv = [sys.executable, *command_argv]
         result = subprocess.run(
-            [*command, str(source), "-o", str(temporary_path)],
+            [*command_argv, str(source), "-o", str(temporary_path)],
             capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-            check=False,
         )
         if result.returncode != 0:
             detail = (result.stderr or result.stdout or "unknown conversion error").strip()

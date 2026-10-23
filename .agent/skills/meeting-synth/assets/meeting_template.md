@@ -1,4 +1,4 @@
-# Meeting Summary Template
+# Meeting Summary — <Title> (<Date>)
 
 ## Meeting Summary
 

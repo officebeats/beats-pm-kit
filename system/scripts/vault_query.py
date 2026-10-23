@@ -101,7 +101,7 @@ def load_tasks(root: Path) -> list[dict[str, str]]:
     if not tasks_dir.is_dir():
         raise FileNotFoundError(f"tasks directory not found: {tasks_dir}")
     tasks = []
-    for path in sorted(tasks_dir.rglob("*.md")):
+    for path in sorted(tasks_dir.rglob("*.md"), key=lambda item: item.relative_to(tasks_dir).as_posix()):
         if path.name.startswith("_"):
             continue  # templates
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -124,7 +124,7 @@ def load_tasks(root: Path) -> list[dict[str, str]]:
                 "eisenhower": fields.get("Eisenhower", ""),
                 "workstream": fields.get("Workstream", ""),
                 "labels": fields.get("Labels", ""),
-                "path": str(path.relative_to(root)),
+                "path": path.relative_to(root).as_posix(),
                 "text": text,
             }
         )

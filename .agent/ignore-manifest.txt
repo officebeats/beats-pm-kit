@@ -65,8 +65,6 @@ artifacts/
 AGENT_FLOW.md
 README.md
 CHANGELOG.md
-Feb24.md
-Feb25.md
 
 # --- System build artifacts & tooling (apps, not PM working files) ---
 system/task-viewer/

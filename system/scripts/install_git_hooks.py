@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HOOKS_DIR = ROOT / ".githooks"
-HOOK_NAMES = ["pre-commit", "post-merge", "post-checkout", "post-rewrite"]
+HOOK_NAMES = ["pre-commit", "pre-push", "post-merge", "post-checkout", "post-rewrite"]
 
 
 def ensure_executable(path: Path):

@@ -212,14 +212,14 @@ def create_checkpoint(
         **payload,
     }
     serialized = json.dumps(document, indent=2, sort_keys=True) + "\n"
-    output.write_text(serialized, encoding="utf-8")
+    output.write_bytes(serialized.encode("utf-8"))
     append_anchor(
         output.parent,
         timestamp=timestamp,
         workflow=workflow,
         phase=phase,
         checkpoint_file=output.name,
-        document_sha256=hashlib.sha256(serialized.encode("utf-8")).hexdigest(),
+        document_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
     )
     return output
 

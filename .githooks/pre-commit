@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if ! command -v python3 >/dev/null 2>&1 || ! python3 -c "import sys" >/dev/null 2>&1; then
+  python3() { python "$@"; }
+fi
+
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
 python3 system/scripts/sync_cli_adapters.py >/dev/null
 python3 system/scripts/sync_codex_skill_adapters.py >/dev/null || true
-python3 system/scripts/privacy_guard.py --tree
+python3 system/scripts/privacy_guard.py --tree --check-ident
+python3 system/scripts/privacy_guard.py --staged --check-ident
 for generated in AGENTS.md CLAUDE.md GEMINI.md CODEX_COMMANDS.md; do
   if git ls-files --error-unmatch "$generated" >/dev/null 2>&1; then
     git add "$generated"

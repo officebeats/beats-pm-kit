@@ -273,7 +273,7 @@ def render_skeleton(root: Path = ROOT, *, today: dt.date | None = None, now: dt.
     text = "\n".join(lines).rstrip() + "\n"
     summary = {
         "ok": True,
-        "path": str(SKELETON_REL),
+        "path": SKELETON_REL.as_posix(),
         "sections": sections,
         "task_count": active_count,
     }

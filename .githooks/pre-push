@@ -1,9 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if ! command -v python3 >/dev/null 2>&1 || ! python3 -c "import sys" >/dev/null 2>&1; then
+  python3() { python "$@"; }
+fi
+
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
+REMOTE_NAME="${1:-origin}"
+REMOTE_URL="${2:-}"
+
+# Block accidental pushes to the public Beats PM Kit repo from any linked worktree.
+GIT_DIR_ABS="$(git rev-parse --path-format=absolute --git-dir)"
+GIT_COMMON_DIR_ABS="$(git rev-parse --path-format=absolute --git-common-dir)"
+if [[ "$REMOTE_NAME" == "origin" || "$REMOTE_URL" == *"beats-pm-kit"* ]]; then
+  if [[ "$GIT_DIR_ABS" != "$GIT_COMMON_DIR_ABS" ]]; then
+    echo "ERROR: Refusing to push from linked worktree ($ROOT) to public remote ($REMOTE_NAME)." >&2
+    exit 1
+  fi
+fi
+
 # Last line of defense before content reaches the public remote.
 # Catches commits made with --no-verify or from clones without hooks.
-python3 system/scripts/privacy_guard.py --tree
+python3 system/scripts/privacy_guard.py --tree --check-ident
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "${local_sha:-}" ] && continue
+  if [ "$local_sha" = "$ZERO_SHA" ]; then
+    continue
+  fi
+  if [ "${remote_sha:-$ZERO_SHA}" = "$ZERO_SHA" ]; then
+    python3 system/scripts/privacy_guard.py --commits "$local_sha" --not-remote "$REMOTE_NAME"
+  else
+    python3 system/scripts/privacy_guard.py --commits "${remote_sha}..${local_sha}"
+  fi
+done
