@@ -47,6 +47,7 @@ beats-pm-kit/
 +-- .agent/          # Canonical agents, rules, skills, templates, workflows
 +-- .beats/          # Per-machine state and secrets (never synced, gitignored)
 +-- system/          # Scripts, tests, docs, and guard checks
++-- packs/           # Optional capability packs (dormant until enabled)
 ```
 
 `5. Trackers/tasks/` is canonical task state. Each task is a human-readable Markdown note with a stable ID, evidence links, progress, and decisions. `TASK_MASTER.md`, workstream notes, and the generated `5. Trackers/follow-ups/index.md` hub are navigation over those files, never a second source of truth.
@@ -65,7 +66,7 @@ Capture is **write once, read many** (`.agent/rules/WRITE_ONCE_READ_MANY.md`): t
 
 ### Source of truth and generated adapters
 
-`.agent/command-registry.json` owns routing, aliases, execution profiles, and runtime policy. `.agent/workflows/` owns workflow behavior; `.agent/skills/` owns reusable PM methods. Root adapter files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX_COMMANDS.md`), `.omp/config.yml`, and tool ignore files (from `.agent/ignore-manifest.txt`) are generated views produced by:
+`.agent/command-registry.json` owns routing, aliases, execution profiles, and runtime policy. `.agent/workflows/` owns workflow behavior; `.agent/skills/` owns reusable PM methods. Root adapter files (`AGENTS.md`, `ANTIGRAVITY.md`, `CHATGPT.md`, `CLAUDE.md`, `COWORK.md`, `GEMINI.md`, `CODEX_COMMANDS.md`), `.omp/config.yml`, and tool ignore files (from `.agent/ignore-manifest.txt`) are generated views produced by:
 
 ```bash
 python3 system/scripts/sync_cli_adapters.py
@@ -90,7 +91,6 @@ The execution loop is `route -> load bounded context -> act with tools -> checkp
 | OpenAI Codex CLI | `AGENTS.md` + `CODEX_COMMANDS.md` |
 | Google Antigravity | `ANTIGRAVITY.md` (+ `.agent/`) |
 | Gemini CLI | `GEMINI.md` (+ `.agent/rules/GEMINI.md`) |
-| GitHub Copilot | `.github/skills/` and `.github/agents/` |
 | ChatGPT desktop | `CHATGPT.md` |
 | Claude desktop / Cowork | `COWORK.md` |
 | Obsidian | The vault itself — open this folder as a vault (`/obsidian`); adapter sync applies the shipped graph + template config to `.obsidian/` |
@@ -108,7 +108,7 @@ cd beats-pm-kit
 `install.sh` is a thin wrapper around the canonical bootstrap:
 
 ```bash
-python3 system/scripts/bootstrap.py --agent --non-interactive
+python3 system/scripts/bootstrap.py --non-interactive
 ```
 
 Bootstrap verifies the repo, runs the upgrade-compatibility gate on existing workspaces, creates the ignored local workspace folders, seeds templates, syncs runtime adapters, installs git hooks when possible, and runs privacy and adapter health checks. Agent-first setup also works: give a supported CLI agent the repo URL and let it run the same command.
