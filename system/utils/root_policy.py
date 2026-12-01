@@ -15,8 +15,10 @@ PUBLIC_ROOT_FILES = {
     ".python-version",
     "AGENTS.md",
     "ANTIGRAVITY.md",
+    "CHATGPT.md",
     "CLAUDE.md",
     "CODEX_COMMANDS.md",
+    "COWORK.md",
     "GEMINI.md",
     "OBSIDIAN.md",
     "README.md",
@@ -59,7 +61,7 @@ PRIVATE_WORKSPACE_ROOTS = {
     "4. People",
     "5. Trackers",
     "6. Resources",
-    "6. SOPs",
+    "9. SOPs",
     "7. Partners",
     "8. Clients",
 }
@@ -84,7 +86,7 @@ ALLOWED_SKELETON_GITKEEPS = {
     "5. Trackers/archive/.gitkeep",
     "5. Trackers/tasks/.gitkeep",
     "6. Resources/.gitkeep",
-    "6. SOPs/.gitkeep",
+    "9. SOPs/.gitkeep",
     "7. Partners/.gitkeep",
     "8. Clients/.gitkeep",
 }

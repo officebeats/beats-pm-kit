@@ -1,12 +1,12 @@
 # Example Runbook: {{EXAMPLE_TITLE}}
 
-Worked example template. Store real worked examples under `6. SOPs/`, not in this tracked template.
+Worked example template. Store real worked examples under `9. SOPs/`, not in this tracked template.
 
 ## Example Notice
 
 This is a worked example of a reusable SOP. It is not the reusable SOP itself.
 
-If this example contains sensitive or customer-specific detail, it must remain local-only under `6. SOPs/`.
+If this example contains sensitive or customer-specific detail, it must remain local-only under `9. SOPs/`.
 
 ## Scenario
 

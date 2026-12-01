@@ -85,7 +85,7 @@ GRAPH_COLOR_GROUPS = [
     ("path:\"2. Products\"", 0x00A676),
     ("path:\"7. Partners\"", 0xF39C12),
     ("path:\"8. Clients\"", 0x16A085),
-    ("path:\"6. SOPs\"", 0x6C7A89),
+    ("path:\"9. SOPs\"", 0x6C7A89),
     ("path:\"6. Resources\"", 0x5D6DFF),
 ]
 
@@ -190,6 +190,7 @@ def index_content() -> str:
 - [[5. Trackers/graph-hubs/Workstream Hubs|Workstream Hubs]]
 - [[5. Trackers/graph-hubs/Other Active Tasks|Other Active Tasks]]
 - [[5. Trackers/graph-hubs/Meeting Evidence|Meeting Evidence]]
+- [[5. Trackers/follow-ups/index|Follow-ups]]
 
 ## Operating Areas
 
@@ -198,7 +199,7 @@ def index_content() -> str:
 - [[3. Meetings|Meetings]]
 - [[4. People|People]]
 - [[5. Trackers|Trackers]]
-- [[6. SOPs|SOPs]]
+- [[9. SOPs|SOPs]]
 - [[6. Resources|Resources]]
 - [[7. Partners|Partners]]
 - [[8. Clients|Clients]]

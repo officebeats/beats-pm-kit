@@ -41,7 +41,7 @@ WORKSPACE_DIRS = (
     "5. Trackers/archive",
     "5. Trackers/tasks",
     "6. Resources",
-    "6. SOPs",
+    "9. SOPs",
     "7. Partners",
     "8. Clients",
 )
@@ -112,14 +112,14 @@ def upgrade_compatibility(root: Path, phases: list[Phase], *, apply: bool) -> No
         detail = f"blockers={len(report.blockers)}; run system/scripts/upgrade_compat.py --json"
         add_phase(phases, "upgrade_compatibility", "failed", detail)
         return
-    if report.changes and not apply:
+    if (report.changes or report.renames) and not apply:
         detail = (
-            f"safe_title_updates={len(report.changes)}; review with upgrade_compat.py --json, "
-            "then rerun bootstrap with --apply-upgrade"
+            f"safe_title_updates={len(report.changes)}; folder_renames={len(report.renames)}; "
+            "review with upgrade_compat.py --json, then rerun bootstrap with --apply-upgrade"
         )
         add_phase(phases, "upgrade_compatibility", "failed", detail)
         return
-    if report.changes:
+    if report.changes or report.renames:
         result = upgrade_compat.apply_safe_changes(root, report)
         add_phase(
             phases,

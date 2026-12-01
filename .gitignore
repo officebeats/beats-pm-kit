@@ -99,10 +99,10 @@ requirements.txt
 !/6. Resources/
 !/6. Resources/.gitkeep
 
-# 6. SOPs (local standard operating procedures, runbooks, examples)
-/6. SOPs/**
-!/6. SOPs/
-!/6. SOPs/.gitkeep
+# 9. SOPs (local standard operating procedures, runbooks, examples)
+/9. SOPs/**
+!/9. SOPs/
+!/9. SOPs/.gitkeep
 
 # 7. Partners (technology & channel partners — contracts, contacts, runbooks)
 /7. Partners/**

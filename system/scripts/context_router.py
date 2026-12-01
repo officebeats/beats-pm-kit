@@ -38,7 +38,7 @@ SCAN_ROOTS = {
     "people": Path("4. People"),
     "partners": Path("7. Partners"),
     "clients": Path("8. Clients"),
-    "sops": Path("6. SOPs"),
+    "sops": Path("9. SOPs"),
     "resources": Path("6. Resources"),
 }
 SKIP_DIRS = {

@@ -171,6 +171,23 @@ class TestCodexAdapter(unittest.TestCase):
         )
         self.assertEqual(visibility["temp_generation_count"], visibility["expected_count"])
 
+    def test_desktop_surface_adapters_exist_and_point_at_agent_contract(self):
+        """ChatGPT desktop and Claude Cowork entrypoints ship with the kit."""
+        for name in ("CHATGPT.md", "COWORK.md"):
+            path = ROOT_DIR / name
+            self.assertTrue(path.exists(), f"{name} missing")
+            self.assertIn(".agent/", path.read_text(encoding="utf-8"))
+
+    def test_agents_md_points_at_local_settings_only_when_present(self):
+        """SETTINGS.md/STATUS.md are user-local; the adapter must not dead-end a clean clone."""
+        self.assertNotIn("Read `SETTINGS.md` and `STATUS.md` first", self.agents_md)
+        self.assertIn("If `SETTINGS.md` or `STATUS.md` exist locally", self.agents_md)
+
+    def test_antigravity_loads_obsidian_rule_conditionally(self):
+        """The Obsidian/naming rule is a conditional load, not a startup load."""
+        antigravity = (ROOT_DIR / "ANTIGRAVITY.md").read_text(encoding="utf-8")
+        self.assertIn("OBSIDIAN_AND_NAMING_STANDARDS.md` only for", antigravity)
+
 
 if __name__ == "__main__":
     unittest.main()

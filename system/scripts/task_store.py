@@ -27,6 +27,7 @@ TASKS_REL = Path("5. Trackers/tasks")
 TASK_MASTER_REL = Path("5. Trackers/TASK_MASTER.md")
 WORKSTREAMS_REL = Path("5. Trackers/workstreams")
 TASK_INDEX_JSON_REL = Path("5. Trackers/.task-index.json")
+FOLLOWUPS_REL = Path("5. Trackers/follow-ups/index.md")
 TRELLO_HOTLIST_REL = Path("5. Trackers/TRELLO_HOTLIST.md")
 TRIAGE_SUMMARY_REL = Path("5. Trackers/TRIAGE_SUMMARY.md")
 MANUAL_ARCHIVE_REL = Path("5. Trackers/archive/TASK_MASTER_MANUAL_ARCHIVE.md")
@@ -498,6 +499,42 @@ def render_index(tasks: Iterable[TaskRecord], root: Path = ROOT, *, today: str =
     return "\n".join(rows)
 
 
+def render_followups(tasks: Iterable[TaskRecord], root: Path = ROOT) -> str:
+    """Follow-ups hub: every open task, grouped by workstream, due-first.
+
+    Generated from the same canonical task notes as TASK_MASTER.md; it is a
+    view, never a second hand-maintained list. No timestamp, so rebuilds with
+    unchanged task notes stay byte-identical.
+    """
+    open_tasks = [task for task in tasks if not _is_closed(task)]
+    groups: dict[str, list[TaskRecord]] = {}
+    for task in open_tasks:
+        groups.setdefault(_lane_slug(task.workstream), []).append(task)
+    titles = {slug: workstream_title(root, slug) for slug in groups}
+    rows = [
+        "---",
+        "title: Follow-ups",
+        "---",
+        "",
+        "# Follow-ups",
+        "",
+        "> Generated from the canonical task notes in `5. Trackers/tasks/` by `task_store.py rebuild`. Edit the task note, then rebuild.",
+        "",
+    ]
+    if not open_tasks:
+        rows.append("No open follow-ups.")
+    for slug in sorted(groups, key=lambda slug: titles[slug].lower()):
+        heading = f"## [[{slug}|{titles[slug]}]]" if slug else "## Unassigned"
+        rows.extend([heading, "", "| Task | Owner | Due | Status |", "|:---|:---|:---|:---|"])
+        for task in sorted(groups[slug], key=lambda task: (_due_key(task), task.title.lower())):
+            rows.append(
+                f"| [[{task.path.stem}\\|{_wikilink_alias(task.title)}]] "
+                f"| {_escape_table(task.owner)} | {_escape_table(task.due or 'TBD')} | {_escape_table(task.status)} |"
+            )
+        rows.append("")
+    return "\n".join(rows).rstrip() + "\n"
+
+
 def _relocate_marked_section(root: Path, text: str, markers: tuple[str, str], target_rel: Path, label: str) -> str:
     """One-time migration: move a bridge-managed marker block into its own note, leaving a link."""
     begin, end = markers
@@ -597,6 +634,7 @@ def rebuild_task_master(root: Path = ROOT) -> Path:
         updated = title_block + managed + (("\n\n" + content) if content else "")
     _write(path, updated)
     write_task_index_json(root, tasks)
+    _write(root / FOLLOWUPS_REL, render_followups(tasks, root))
     return path
 
 

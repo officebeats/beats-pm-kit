@@ -46,6 +46,6 @@ Reusable SOP template. Replace placeholders before use. Do not include sensitive
 * [ ] Inputs are complete.
 * [ ] Roles and owners are clear.
 * [ ] Output location is documented.
-* [ ] Sensitive content is stored under `6. SOPs/`.
+* [ ] Sensitive content is stored under `9. SOPs/`.
 * [ ] Real SOP content is ignored by git.
 * [ ] Follow-up owners are documented.

@@ -145,6 +145,43 @@ Confirm the launch cohort.
         self.assertIsNotNone(by_slug)
         self.assertEqual(by_slug.title, "Join Nate daily internal team call")
 
+    def test_rebuild_writes_followups_hub_with_open_tasks_only(self):
+        root = self.make_root()
+        tasks = root / "5. Trackers" / "tasks"
+        (tasks / "open-task.md").write_text(
+            """---
+title: Chase the vendor reply
+task_id: BPM-0200
+status: next
+owner: Product
+due: 2026-07-24
+---
+
+# Chase the vendor reply
+""",
+            encoding="utf-8",
+        )
+        (tasks / "closed-task.md").write_text(
+            """---
+title: Finished paperwork
+task_id: BPM-0201
+status: done
+owner: Product
+---
+
+# Finished paperwork
+""",
+            encoding="utf-8",
+        )
+
+        task_store.rebuild_task_master(root)
+
+        hub = root / "5. Trackers" / "follow-ups" / "index.md"
+        text = hub.read_text(encoding="utf-8")
+        self.assertIn("title: Follow-ups", text)
+        self.assertIn("Chase the vendor reply", text)
+        self.assertNotIn("Finished paperwork", text)
+
 
 if __name__ == "__main__":
     unittest.main()

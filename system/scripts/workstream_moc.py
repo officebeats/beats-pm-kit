@@ -22,7 +22,7 @@ END = "<!-- END AUTO-EVIDENCE -->"
 
 CONTENT_DIRS = [
     "0. Incoming", "1. Company", "2. Products", "3. Meetings",
-    "4. People", "5. Trackers", "6. SOPs", "7. Partners", "8. Clients",
+    "4. People", "5. Trackers", "7. Partners", "8. Clients", "9. SOPs",
 ]
 SKIP_PARTS = {"archive", "node_modules", "markdown-label-backups"}
 

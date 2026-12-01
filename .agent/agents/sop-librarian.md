@@ -22,7 +22,7 @@ skills:
    - worked example runbook
    - checklist
    - manual-send communication draft
-3. Store real SOP content under `6. SOPs/`, which is local-only and ignored by git.
+3. Store real SOP content under `9. SOPs/`, which is local-only and ignored by git.
 4. Store only reusable, non-sensitive skeletons under `.agent/templates/sops/`.
 5. Keep source systems read-only. Jira, Confluence, Slack, Teams, Outlook, and other systems may be inspected only when scoped and authorized; never update them from this workflow.
 
@@ -30,7 +30,7 @@ skills:
 
 - Treat SOP content as potentially sensitive by default.
 - Never place customer, company, stakeholder, or meeting-specific content in versioned `.agent/` templates.
-- Confirm that real SOP files under `6. SOPs/` are ignored by git before reporting completion.
+- Confirm that real SOP files under `9. SOPs/` are ignored by git before reporting completion.
 - If a requested SOP belongs in a public/reusable template, strip all names, links, examples, and proprietary details first.
 
 ## Escalation

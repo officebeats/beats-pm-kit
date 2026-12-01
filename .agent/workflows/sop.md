@@ -38,10 +38,10 @@ Choose the local output lane:
 
 | Domain | Route |
 | --- | --- |
-| Company product/process work | `6. SOPs/company/product-ops/...` |
-| Consulting delivery work | `6. SOPs/consulting/client-delivery/...` |
-| Reusable product-management methods | `6. SOPs/shared/product-management/...` |
-| Reusable consulting methods | `6. SOPs/shared/consulting/...` |
+| Company product/process work | `9. SOPs/company/product-ops/...` |
+| Consulting delivery work | `9. SOPs/consulting/client-delivery/...` |
+| Reusable product-management methods | `9. SOPs/shared/product-management/...` |
+| Reusable consulting methods | `9. SOPs/shared/consulting/...` |
 
 Use domain-first paths, then SOP type, then product/process name.
 
@@ -61,9 +61,9 @@ Use `.agent/templates/sops/` templates as the reusable skeleton. Do not put real
 
 Before completion:
 
-* Confirm real SOP content is under `6. SOPs/`.
+* Confirm real SOP content is under `9. SOPs/`.
 * Confirm `git check-ignore` marks real SOP content ignored.
-* Confirm only `.gitkeep` skeleton files under `6. SOPs/` are trackable.
+* Confirm only `.gitkeep` skeleton files under `9. SOPs/` are trackable.
 * Do not send, post, draft, comment, transition, assign, upload, or update external systems.
 * Report all source URLs or local source files used.
 

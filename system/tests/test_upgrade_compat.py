@@ -174,6 +174,51 @@ class TestUpgradeCompatibility(unittest.TestCase):
         with self.assertRaises(ValueError):
             upgrade_compat.apply_safe_changes(root, report)
 
+    def test_sops_folder_rename_migrates_content_and_rolls_back(self):
+        root = self.make_root()
+        legacy = root / "6. SOPs"
+        legacy.mkdir(parents=True)
+        (legacy / ".gitkeep").write_text("", encoding="utf-8")
+        original = "# Incident Runbook\n\nSteps.\n"
+        (legacy / "runbook.md").write_text(original, encoding="utf-8")
+        target = root / "9. SOPs"
+        target.mkdir(parents=True)
+        (target / ".gitkeep").write_text("", encoding="utf-8")
+
+        report = upgrade_compat.inspect(root)
+        self.assertFalse(report.blockers)
+        self.assertEqual(
+            [(item.path, item.title) for item in report.renames],
+            [("6. SOPs", "9. SOPs")],
+        )
+
+        result = upgrade_compat.apply_safe_changes(root, report)
+
+        self.assertFalse(legacy.exists())
+        moved = (target / "runbook.md").read_text(encoding="utf-8")
+        self.assertIn("Incident Runbook", moved)
+
+        upgrade_compat.rollback(root, Path(result["backup"]))
+        self.assertEqual((legacy / "runbook.md").read_text(encoding="utf-8"), original)
+        self.assertFalse((target / "runbook.md").exists())
+        self.assertTrue((target / ".gitkeep").exists())
+
+    def test_sops_rename_conflict_blocks_apply(self):
+        root = self.make_root()
+        legacy = root / "6. SOPs"
+        legacy.mkdir(parents=True)
+        (legacy / "alpha.md").write_text("# Alpha SOP\n", encoding="utf-8")
+        target = root / "9. SOPs"
+        target.mkdir(parents=True)
+        (target / "beta.md").write_text("# Beta SOP\n", encoding="utf-8")
+
+        report = upgrade_compat.inspect(root)
+
+        self.assertIn("sops-rename-conflict", {item.code for item in report.blockers})
+        self.assertFalse(report.renames)
+        with self.assertRaises(ValueError):
+            upgrade_compat.apply_safe_changes(root, report)
+
 
 if __name__ == "__main__":
     unittest.main()

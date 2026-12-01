@@ -96,27 +96,7 @@ The transcript must include source metadata, read-only operations used, evidence
 
 ## 6. Capture Referenced Atlassian Context
 
-Execute `.agent/skills/atlassian-context-archive/SKILL.md` after the Teams transcript is written.
-
-Scan only the saved transcript:
-
-```bash
-python3 system/scripts/atlassian_context_state.py scan --transcript-path "<TRANSCRIPT_PATH>"
-```
-
-For each Jira or Confluence reference returned, use only read-only Atlassian connector operations to fetch source context:
-- Jira issue keys and Jira URLs -> resolve/fetch the referenced Jira issue.
-- Confluence URLs -> fetch the referenced Confluence page.
-
-Never create, edit, transition, comment, assign, add worklogs, update pages, delete, or otherwise mutate Jira or Confluence.
-
-Write fetched artifacts through the helper:
-
-```bash
-python3 system/scripts/atlassian_context_state.py record --reference-type jira|confluence --reference-id "<REFERENCE_ID>" --source-url "<FULL_ATLASSIAN_URL>" --run-id <RUN_ID> --platform teams --transcript-path "<TRANSCRIPT_PATH>"
-```
-
-Every successful artifact must include `source_url` in frontmatter and a visible `Source: <full Atlassian URL>` link near the top. If the full URL cannot be resolved, skip artifact creation and report the issue.
+After the Teams transcript is written, load `.agent/workflows/references/chat-intake-atlassian.md` and follow it with `--platform teams`. Skip it when the saved transcript contains no Jira or Confluence references.
 
 ## 7. Extract And Route Tasks
 
@@ -134,25 +114,7 @@ Before creating a new visible workstream, triangulate Teams evidence against the
 
 ## 8. Write Teams Run Report
 
-Write a run report to:
-
-```text
-3. Meetings/reports/teams-runs/{RUN_ID}.md
-```
-
-The report must include:
-- Teams scope processed.
-- Effective read window and whether it came from the 5-business-day default, the chat manifest, or the command-run manifest.
-- Read-only Teams operations used.
-- Chat transcript files written.
-- Atlassian references found, artifacts written, unchanged artifacts skipped, and unresolved references.
-- Candidate tasks and gate outcomes.
-- Workstream outcomes, completed outcomes, open items, and recommended next 3 updates.
-- Display provenance for touched tasks/workstreams plus internal refs kept out of user-facing labels.
-- Issues encountered: connector unavailable or missing read-only operation, read-state uncertainty, scope too broad/missing, Atlassian connector unavailable or unauthorized, Atlassian source URL unresolved, duplicate/previously processed content skipped, reference cap exceeded, or task routing conflicts requiring manual review.
-- Routed Updates listing exact local files changed or `No durable update required`.
-- Items needing manual Teams response by the user.
-- Safety note confirming no Teams messages were sent, unread state was not intentionally changed, and Jira/Confluence were not mutated.
+Write a run report to `3. Meetings/reports/teams-runs/{RUN_ID}.md`. Load `.agent/workflows/references/chat-intake-report.md` for the required report contents.
 
 After the transcript and run report are written successfully, update processed-state tracking:
 

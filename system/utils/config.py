@@ -12,7 +12,7 @@ from pathlib import Path
 # Default configuration values
 DEFAULT_CONFIG = {
     'system': {
-        'version': '14.3.0',
+        'version': '15.0.0',
         'name': 'Beats PM Kit'
     },
     'paths': {
@@ -56,9 +56,9 @@ DEFAULT_CONFIG = {
             '5. Trackers/archive',
             '5. Trackers/tasks',
             '6. Resources',
-            '6. SOPs',
             '7. Partners',
-            '8. Clients'
+            '8. Clients',
+            '9. SOPs'
         ]
     },
     'templates': {

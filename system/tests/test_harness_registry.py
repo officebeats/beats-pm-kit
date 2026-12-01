@@ -37,6 +37,16 @@ class TestHarnessRegistry(unittest.TestCase):
         self.assertIn("never load this list wholesale", manifest["context"]["instruction"])
         self.assertIn("context_store.py", manifest["context"]["payload_policy"])
 
+    def test_manifest_candidates_never_repeat_the_workflow_file(self):
+        manifest = harness_registry.resolve_harness_command("review", ROOT)
+
+        self.assertEqual(manifest["workflow"], ".agent/workflows/review.md")
+        self.assertNotIn(manifest["workflow"], manifest["context"]["candidate_required"])
+        self.assertIn(
+            ".agent/skills/code-review/SKILL.md",
+            manifest["context"]["candidate_required"],
+        )
+
     def test_discovery_registry_covers_every_skill_and_workflow(self):
         registry = harness_registry.compact_discovery_registry(ROOT)
 

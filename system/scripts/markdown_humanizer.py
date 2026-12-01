@@ -24,7 +24,7 @@ CONTENT_ROOTS = (
     "4. People",
     "5. Trackers",
     "6. Resources",
-    "6. SOPs",
+    "9. SOPs",
     "7. Partners",
     "8. Clients",
 )
@@ -454,7 +454,7 @@ def area_label(area: str) -> str:
         "4. People": "People and Stakeholder Context",
         "5. Trackers": "Tracker Reference Hubs",
         "6. Resources": "Resource Library",
-        "6. SOPs": "Operating Procedures",
+        "9. SOPs": "Operating Procedures",
         "7. Partners": "Partner Context",
         "8. Clients": "Client Context",
     }.get(area, area)

@@ -90,7 +90,12 @@ def resolve_harness_command(command: str, root: Path = ROOT) -> dict[str, Any]:
         raise ValueError(f"Unknown Beats command: {command}")
     entry = next(item for item in build_command_catalog(root) if item["name"] == canonical)
     policy = get_harness_policy(root)
-    candidates = list(dict.fromkeys(entry["codex_supporting_files"]))
+    # The workflow file itself is the manifest's `workflow`, not a candidate.
+    candidates = [
+        path
+        for path in dict.fromkeys(entry["codex_supporting_files"])
+        if path != entry["workflow"]
+    ]
     optional = list(dict.fromkeys(entry["codex_optional_files"]))
     return {
         "schema_version": 1,

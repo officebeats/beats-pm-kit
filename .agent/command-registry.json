@@ -16,7 +16,10 @@
       "antigravity": ".agent/rules/GEMINI.md",
       "codex": "AGENTS.md",
       "claude": "CLAUDE.md",
-      "gemini": "GEMINI.md"
+      "gemini": "GEMINI.md",
+      "chatgpt-desktop": "CHATGPT.md",
+      "claude-cowork": "COWORK.md",
+      "obsidian": ".obsidian/"
     }
   },
   "harness": {
@@ -447,7 +450,7 @@
           "SETTINGS.md"
         ],
         "optional_files": [
-          "6. SOPs",
+          "9. SOPs",
           "3. Meetings/transcripts",
           "3. Meetings/summaries",
           "3. Meetings/chat-transcripts",
@@ -456,11 +459,11 @@
           "1. Company/ways-of-working.md"
         ],
         "execution_contract": [
-          "Store real SOP content under `6. SOPs/` and reusable skeletons under `.agent/templates/sops/`.",
+          "Store real SOP content under `9. SOPs/` and reusable skeletons under `.agent/templates/sops/`.",
           "Classify SOPs by domain first, then SOP type, using company, consulting, or shared lanes.",
           "Keep Jira, Confluence, Slack, Teams, and email read-only unless the user performs updates manually.",
           "Never store sensitive or source-specific details in `.agent/` templates.",
-          "Run `git check-ignore -v` on real SOP files before reporting completion, and confirm only `.gitkeep` skeleton files under `6. SOPs/` are trackable."
+          "Run `git check-ignore -v` on real SOP files before reporting completion, and confirm only `.gitkeep` skeleton files under `9. SOPs/` are trackable."
         ]
       }
     },

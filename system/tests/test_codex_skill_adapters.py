@@ -182,7 +182,7 @@ class TestCodexSkillAdapters(unittest.TestCase):
             "3. Meetings/",
             "4. People/",
             "5. Trackers/",
-            "6. SOPs/",
+            "9. SOPs/",
             "7. Partners/",
             "8. Clients/",
             "SETTINGS.md",

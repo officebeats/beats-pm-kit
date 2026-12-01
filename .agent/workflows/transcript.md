@@ -8,6 +8,12 @@ description: Process recent or provided transcripts as task-master evidence and 
 
 ## Default Intent Contract
 
+Follow `.agent/rules/WRITE_ONCE_READ_MANY.md`: this workflow is the one capture
+pass for its sources. It writes each meeting note once into `3. Meetings/` with
+frontmatter and [[wikilinks]] to its people and workstream; every other runtime
+reads the note from the vault (via `vault_query.py`) instead of re-pulling the
+transcript source.
+
 Transcripts are task-master management inputs unless the user explicitly asks for a different output.
 
 - Default output is not a generic summary; it is a task/status delta against `5. Trackers/TASK_MASTER.md`.

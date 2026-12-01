@@ -7,6 +7,7 @@
 **A local-first, cross-runtime harness for evidence-backed product-management workflows.**
 
 <a href="https://github.com/officebeats/beats-pm-kit/stargazers"><img src="https://img.shields.io/github/stars/officebeats/beats-pm-kit?style=flat-square&logo=github" alt="GitHub Stars"/></a>
+<img src="https://img.shields.io/badge/Version-15.0.0-00A651?style=flat-square" alt="Version 15.0.0"/>
 <img src="https://img.shields.io/badge/Storage-Local_First-00A651?style=flat-square" alt="Local-first storage"/>
 <img src="https://img.shields.io/badge/Knowledge-Markdown-00A651?style=flat-square" alt="Markdown knowledge base"/>
 
@@ -39,15 +40,28 @@ beats-pm-kit/
 +-- 3. Meetings/     # Transcripts, summaries, reports, and chat archives
 +-- 4. People/       # Stakeholder and relationship context
 +-- 5. Trackers/     # Task ledgers, workstreams, and generated hubs
-+-- 6. Resources/    # Reference docs and the optional Obsidian index
-+-- 6. SOPs/         # Runbooks and standard operating procedures
++-- 6. Resources/    # Reference docs and the Obsidian index
 +-- 7. Partners/     # Partner context and integration materials
 +-- 8. Clients/      # Client context and account materials
++-- 9. SOPs/         # Runbooks and standard operating procedures
 +-- .agent/          # Canonical agents, rules, skills, templates, workflows
++-- .beats/          # Per-machine state and secrets (never synced, gitignored)
 +-- system/          # Scripts, tests, docs, and guard checks
 ```
 
-`5. Trackers/tasks/` is canonical task state. Each task is a human-readable Markdown note with a stable ID, evidence links, progress, and decisions. `TASK_MASTER.md` and workstream notes are generated navigation over those files, never a second source of truth.
+`5. Trackers/tasks/` is canonical task state. Each task is a human-readable Markdown note with a stable ID, evidence links, progress, and decisions. `TASK_MASTER.md`, workstream notes, and the generated `5. Trackers/follow-ups/index.md` hub are navigation over those files, never a second source of truth.
+
+### Three-layer vault model
+
+The kit is built to be opened as an Obsidian vault and shared across machines and agents without duplicating capture work:
+
+| Layer | Location | Syncs? |
+|:---|:---|:---:|
+| Canonical content | Numbered vault folders above | Yes — the shared vault |
+| Canonical contract | `.agent/` | Yes — travels with the vault |
+| Machine state | `.beats/` | Never — per-machine secrets, caches, and model promotions; gitignored and enforced by `privacy_guard.py` |
+
+Capture is **write once, read many** (`.agent/rules/WRITE_ONCE_READ_MANY.md`): the agent with source access writes a meeting or intake note once into `3. Meetings/` with frontmatter and [[wikilinks]]; every other runtime or desktop surface reads it from the vault via `vault_query.py` instead of re-pulling the source.
 
 ### Source of truth and generated adapters
 
@@ -77,7 +91,9 @@ The execution loop is `route -> load bounded context -> act with tools -> checkp
 | Google Antigravity | `ANTIGRAVITY.md` (+ `.agent/`) |
 | Gemini CLI | `GEMINI.md` (+ `.agent/rules/GEMINI.md`) |
 | GitHub Copilot | `.github/skills/` and `.github/agents/` |
-| Obsidian | Optional UI over the same vault (`/obsidian`) |
+| ChatGPT desktop | `CHATGPT.md` |
+| Claude desktop / Cowork | `COWORK.md` |
+| Obsidian | The vault itself — open this folder as a vault (`/obsidian`); adapter sync applies the shipped graph + template config to `.obsidian/` |
 
 The harness uses whichever supported runtime is active and selects behavior by positively detected capabilities, not a provider hierarchy. Model defaults are inherited from the runtime; unknown capabilities fail closed. See the generated [runtime compatibility table](system/docs/runtime-compatibility.md).
 

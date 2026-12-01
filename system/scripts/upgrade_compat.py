@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from system.scripts import personal_memory
 from system.utils.markdown_tables import split_cells
 
-TARGET_VERSION = "14.3.0"
+TARGET_VERSION = "15.0.0"
 CONTENT_ROOTS = (
     "0. Incoming",
     "1. Company",
@@ -31,10 +31,14 @@ CONTENT_ROOTS = (
     "4. People",
     "5. Trackers",
     "6. Resources",
-    "6. SOPs",
     "7. Partners",
     "8. Clients",
+    "9. SOPs",
 )
+# v15 renumbered `6. SOPs` to `9. SOPs` (two folders shared number 6). The
+# legacy folder is still scanned until the rename migration below runs.
+LEGACY_CONTENT_ROOTS = ("6. SOPs",)
+SOPS_RENAME = ("6. SOPs", "9. SOPs")
 CORE_EVIDENCE_SOURCES = ("granola", "quill", "outlook", "teams", "slack")
 ID_ONLY_RE = re.compile(r"^(?:[A-Z][A-Z0-9]+-\d{2,}|[0-9a-f]{12,})$", re.IGNORECASE)
 GENERIC_STEMS = {"index", "notes", "readme", "task", "tasks", "template", "untitled", "workstream"}
@@ -79,6 +83,7 @@ class Report:
     scanned_markdown: int = 0
     titled_markdown: int = 0
     changes: list[ProposedChange] = field(default_factory=list)
+    renames: list[ProposedChange] = field(default_factory=list)
     model_pins: list[LegacyModelPin] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
     core_sources: dict[str, str] = field(default_factory=dict)
@@ -100,7 +105,7 @@ def sha256(path: Path) -> str:
 
 def markdown_files(root: Path) -> list[Path]:
     paths: list[Path] = []
-    for relative in CONTENT_ROOTS:
+    for relative in CONTENT_ROOTS + LEGACY_CONTENT_ROOTS:
         base = root / relative
         if not base.exists():
             continue
@@ -509,13 +514,32 @@ def inspect(root: Path = ROOT) -> Report:
             if not target.exists():
                 report.findings.append(Finding("blocker", "broken-task-link", "5. Trackers/TASK_MASTER.md", f"Missing linked task note: {linked}"))
 
+    legacy_sops, new_sops = (root / SOPS_RENAME[0], root / SOPS_RENAME[1])
+    if legacy_sops.is_dir():
+        target_has_content = new_sops.is_dir() and any(
+            path.is_file() and path.name != ".gitkeep" for path in new_sops.rglob("*")
+        )
+        if target_has_content:
+            report.findings.append(
+                Finding(
+                    "blocker",
+                    "sops-rename-conflict",
+                    SOPS_RENAME[0],
+                    "Both `6. SOPs` and `9. SOPs` hold SOP content; merge them manually, then rerun the upgrade.",
+                )
+            )
+        else:
+            report.renames.append(
+                ProposedChange(SOPS_RENAME[0], SOPS_RENAME[1], "v15 folder renumber: two folders shared number 6")
+            )
+
     report.core_sources = {source: source_status(root, source) for source in CORE_EVIDENCE_SOURCES}
     for source, status in report.core_sources.items():
         if status not in {"configured", "available"}:
             report.findings.append(
                 Finding("warning", "source-setup", "SETTINGS.md", f"{source.title()} is {status}; daily triangulation will need setup or pasted/exported evidence.")
             )
-    report.ready = not report.blockers and not report.changes and not report.model_pins
+    report.ready = not report.blockers and not report.changes and not report.model_pins and not report.renames
     return report
 
 
@@ -590,6 +614,24 @@ def apply_safe_changes(root: Path, report: Report) -> dict[str, Any]:
             }
         )
         prepared.append((policy_path, new, existed))
+    pending_renames: list[tuple[Path, Path]] = []
+    for rename in report.renames:
+        source = root / rename.path
+        target = root / rename.title
+        backup = backup_root / rename.path
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        # dirs_exist_ok: title-change backups for files inside the folder may
+        # already have created this directory in the same backup root.
+        shutil.copytree(source, backup, dirs_exist_ok=True)
+        manifest["files"].append(
+            {
+                "path": rename.path,
+                "renamed_to": rename.title,
+                "existed": True,
+                "target_existed": target.exists(),
+            }
+        )
+        pending_renames.append((source, target))
     backup_root.mkdir(parents=True, exist_ok=True)
     (backup_root / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     written: list[Path] = []
@@ -606,7 +648,21 @@ def apply_safe_changes(root: Path, report: Report) -> dict[str, Any]:
             elif path.exists():
                 path.unlink()
         raise
-    return {"backup": backup_root.relative_to(root).as_posix(), "changed": len(prepared)}
+    # Renames run last: title updates above still target the legacy paths,
+    # and the moved tree carries the migrated content with it.
+    for source, target in pending_renames:
+        target.mkdir(parents=True, exist_ok=True)
+        for entry in sorted(source.iterdir()):
+            destination = target / entry.name
+            if destination.exists():
+                # inspect() blocked this rename unless the target held only
+                # the identical skeleton .gitkeep; anything else fails closed.
+                if entry.is_dir() or destination.is_dir():
+                    raise ValueError(f"Cannot merge {entry} into existing {destination}; merge manually.")
+                destination.unlink()
+            shutil.move(str(entry), str(destination))
+        source.rmdir()
+    return {"backup": backup_root.relative_to(root).as_posix(), "changed": len(prepared) + len(report.renames)}
 
 
 def rollback(root: Path, backup: Path) -> dict[str, Any]:
@@ -620,6 +676,24 @@ def rollback(root: Path, backup: Path) -> dict[str, Any]:
         existed = bool(item.get("existed", True))
         if (existed and not source.exists()) or root.resolve() not in target.resolve().parents:
             raise ValueError(f"Invalid backup entry: {relative}")
+        if item.get("renamed_to"):
+            target_dir = root / str(item["renamed_to"])
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.copytree(source, target)
+            if item.get("target_existed"):
+                # The target held only the skeleton .gitkeep before the rename.
+                for entry in list(target_dir.iterdir()):
+                    if entry.name == ".gitkeep":
+                        continue
+                    if entry.is_dir():
+                        shutil.rmtree(entry)
+                    else:
+                        entry.unlink()
+            elif target_dir.exists():
+                shutil.rmtree(target_dir)
+            restored += 1
+            continue
         if existed:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
@@ -642,7 +716,7 @@ def report_dict(report: Report) -> dict[str, Any]:
     data = asdict(report)
     data["blocker_count"] = len(report.blockers)
     data["warning_count"] = len(report.warnings)
-    data["migration_required"] = bool(report.changes or report.model_pins)
+    data["migration_required"] = bool(report.changes or report.model_pins or report.renames)
     return data
 
 
@@ -651,6 +725,7 @@ def print_report(report: Report) -> None:
     print(f"- Markdown scanned: {report.scanned_markdown}")
     print(f"- Already titled: {report.titled_markdown}")
     print(f"- Safe title updates: {len(report.changes)}")
+    print(f"- Folder renames: {len(report.renames)}")
     print(f"- Legacy model pins to preserve: {len(report.model_pins)}")
     print(f"- Blockers: {len(report.blockers)}")
     print(f"- Warnings: {len(report.warnings)}")
@@ -689,7 +764,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Changed {result['changed']} files; backup: {result['backup']}")
         if report.blockers:
             return 3
-        if report.changes or report.model_pins:
+        if report.changes or report.model_pins or report.renames:
             return 2
         return 0
     except (OSError, ValueError) as exc:

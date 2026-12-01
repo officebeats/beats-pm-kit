@@ -3,7 +3,9 @@
 
 The kit treats .agent/ as the source of truth. Runtime-specific adapter files are
 thin pointers or local ignored directories so Codex, Gemini, Claude, and Kilo can
-run without duplicating the canonical workflow definitions in Git.
+run without duplicating the canonical workflow definitions in Git. The sync also
+applies the shipped Obsidian vault config (graph + template bindings) through
+obsidian_vault_setup's merge-preserving configure step.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from utils.command_registry import (
     get_promoted_codex_commands,
     get_workflow_descriptions as registry_workflow_descriptions,
 )
-from scripts import generate_registry_docs
+from scripts import generate_registry_docs, obsidian_vault_setup
 
 
 def read_text(path: Path) -> str:
@@ -127,7 +129,7 @@ Resolve the execution profile with `python system/scripts/model_policy.py resolv
 On a new Codex session:
 
 1. If the user provides only the GitHub repo URL, clone/open the repo and run `python3 system/scripts/bootstrap.py --agent --non-interactive --repo-url <url>` from the repo root.
-2. Read `SETTINGS.md` and `STATUS.md` first when they are relevant to the task.
+2. If `SETTINGS.md` or `STATUS.md` exist locally (user-private, gitignored, never in a clean clone), read them first when they are relevant to the task.
 3. Treat `.agent/` as the source of truth.
 4. Resolve a command or skill with `python3 system/scripts/harness_registry.py resolve <target>`.
 5. Read the selected workflow or skill, then load no more than five directly relevant candidate sources. Never load a candidate list wholesale or invoke a second router.
@@ -204,8 +206,9 @@ def render_antigravity_md() -> str:
 This file is the primary entrypoint for Google Antigravity.
 
 The canonical agent contract, workflows, skills, and rules live in `.agent/`.
-Load `.agent/rules/TOKEN_EFFICIENCY.md`, `.agent/rules/OBSIDIAN_AND_NAMING_STANDARDS.md`, `.agent/rules/GEMINI.md`, and `.agent/rules/ACTION_FIRST_OUTPUT.md` first,
+Load `.agent/rules/TOKEN_EFFICIENCY.md`, `.agent/rules/GEMINI.md`, and `.agent/rules/ACTION_FIRST_OUTPUT.md` first,
 then resolve workflows from `.agent/workflows/`.
+Load `.agent/rules/OBSIDIAN_AND_NAMING_STANDARDS.md` only for `/obsidian` runs or naming-convention tasks; it is not a startup load.
 Generated local adapter directories are intentionally ignored by Git.
 
 If the user provides only the GitHub repo URL, clone/open the repo and run:
@@ -254,6 +257,41 @@ python3 system/scripts/bootstrap.py --agent --non-interactive --repo-url <url>
 ```
 
 Then resolve the first real PM input with `system/scripts/harness_registry.py` and load only the selected bounded workflow context.
+"""
+
+
+def render_chatgpt_md() -> str:
+    return """# CHATGPT.md - Beats Agentic PM Harness ChatGPT Desktop Adapter
+
+This file is the entrypoint for the ChatGPT desktop app working in this folder.
+It is a desktop surface over the same canonical contract, not a separate runtime:
+model defaults are inherited from the app.
+
+The canonical agent contract, workflows, skills, and rules live in `.agent/`.
+Load `.agent/rules/TOKEN_EFFICIENCY.md` and `.agent/rules/ACTION_FIRST_OUTPUT.md` first.
+Desktop budgets are the tightest: route through `.agent/command-registry.lite.json`,
+resolve one workflow with `python3 system/scripts/harness_registry.py resolve <target>`,
+and load at most five directly relevant sources. Never load the full registry or a
+whole transcript when an index query (`system/scripts/vault_query.py`) answers it.
+
+Write durable outputs back into the numbered vault folders so CLI runtimes inherit
+them unchanged. The agent with source access writes once; every other surface reads.
+"""
+
+
+def render_cowork_md() -> str:
+    return """# COWORK.md - Beats Agentic PM Harness Claude Desktop / Cowork Adapter
+
+This file is the entrypoint for Claude desktop and Cowork sessions opened on this
+folder. It is a desktop surface over the same canonical contract as `CLAUDE.md`,
+not a separate runtime: model defaults are inherited from the app.
+
+The canonical agent contract, workflows, skills, and rules live in `.agent/`.
+Load `.agent/rules/TOKEN_EFFICIENCY.md` and `.agent/rules/ACTION_FIRST_OUTPUT.md` for every user-facing response.
+Resolve one workflow with `python3 system/scripts/harness_registry.py resolve <target>` and load only its bounded context.
+Capture workflows (transcripts, intake) write meeting notes once into `3. Meetings/`
+with frontmatter and [[wikilinks]]; every other runtime reads them from the vault
+instead of re-pulling the source. See `.agent/rules/WRITE_ONCE_READ_MANY.md`.
 """
 
 
@@ -359,6 +397,8 @@ def main() -> int:
         ROOT / "ANTIGRAVITY.md": render_antigravity_md(),
         ROOT / "CLAUDE.md": render_claude_md(),
         ROOT / "GEMINI.md": render_gemini_md(),
+        ROOT / "CHATGPT.md": render_chatgpt_md(),
+        ROOT / "COWORK.md": render_cowork_md(),
         ROOT / "CODEX_COMMANDS.md": render_codex_commands(),
         ROOT / ".omp" / "config.yml": render_omp_config(),
         ROOT / ".antigravityignore": render_antigravityignore(),
@@ -370,6 +410,15 @@ def main() -> int:
         if write_if_changed(path, content):
             changed.append(relative(path))
 
+    # Shipped Obsidian vault config (graph groups + template binding), applied
+    # with the setup script's merge-preserving configure so local Obsidian
+    # settings are never clobbered. Local-only output: .obsidian/ stays ignored.
+    try:
+        vault_changes = obsidian_vault_setup.configure_vault(ROOT, dry_run=False)
+    except OSError as exc:
+        print(f"Obsidian vault config skipped: {exc}")
+        vault_changes = []
+
     print(render_summary())
     if changed:
         print("Updated files:")
@@ -379,6 +428,8 @@ def main() -> int:
         print("No tracked adapter stubs changed.")
     for path in derived_changed:
         print(f"  - {path}: regenerated from command registry")
+    for path in vault_changes:
+        print(f"  - {path}: obsidian vault config applied")
     return 0
 
 

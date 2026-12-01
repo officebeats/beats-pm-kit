@@ -22,7 +22,9 @@ from system.utils.root_policy import generated_or_local_prefixes
 GENERATED_REPO_FILES = [
     "AGENTS.md",
     "ANTIGRAVITY.md",
+    "CHATGPT.md",
     "CLAUDE.md",
+    "COWORK.md",
     "GEMINI.md",
     "CODEX_COMMANDS.md",
     ".agent/MANIFEST.json",

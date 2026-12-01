@@ -66,7 +66,7 @@ Never force the LLM to perform mechanical file scanning, date arithmetic, sortin
 ---
 
 ## 4. Runtime Budgets (Orca Desktop / Desktop ChatGPT/Codex)
-Budgets from `.agent/command-registry.json` harness `context_budgets`: bootstrap 1500 + registry 2500 + skill entrypoint 2500 + initial command 6000 ≈ 12.5K tokens before evidence.
+Budgets from `.agent/command-registry.json` harness `context_budgets`: bootstrap 1500 + lite registry ~729 (measured: 2,939 bytes; the full registry is 38,435 bytes / ~9.6K tokens and loads only on explicit need) + skill entrypoint 2500 + initial command 6000 ≈ 10.7K tokens before evidence.
 
 - **Orca desktop / Codex web**: resolve via lite registry (2.9KB), run `context_router.py query --limit 5` first, read at most 5 sources with `file:line-range` selectors, stop at 1 reference hop. Never `read` a transcript, `TASK_MASTER.md` table, or `command-registry.json` whole.
 - **CLI runtimes (Claude/Codex CLI, Antigravity)**: same discipline; full registry and `--limit 20` scans only when the compact pass misses.

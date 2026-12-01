@@ -24,7 +24,7 @@ SCAN_ROOTS = (
     Path("3. Meetings"),
     Path("4. People"),
     Path("5. Trackers"),
-    Path("6. SOPs"),
+    Path("9. SOPs"),
     Path("6. Resources"),
     Path("7. Partners"),
     Path("8. Clients"),

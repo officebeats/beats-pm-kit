@@ -28,7 +28,7 @@ Private profile details belong in ignored local files such as `SETTINGS.md`; nev
 | `3. Meetings/` | Transcripts, summaries, and evidence archives |
 | `4. People/` | Local stakeholder context |
 | `5. Trackers/` | Task Master, workstreams, tasks, and follow-ups |
-| `6. SOPs/` | Local procedures and reusable runbooks |
+| `9. SOPs/` | Local procedures and reusable runbooks |
 
 The numbered workspace folders are ignored by default except for their public skeleton files.
 

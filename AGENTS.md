@@ -13,7 +13,7 @@ Resolve the execution profile with `python system/scripts/model_policy.py resolv
 On a new Codex session:
 
 1. If the user provides only the GitHub repo URL, clone/open the repo and run `python3 system/scripts/bootstrap.py --agent --non-interactive --repo-url <url>` from the repo root.
-2. Read `SETTINGS.md` and `STATUS.md` first when they are relevant to the task.
+2. If `SETTINGS.md` or `STATUS.md` exist locally (user-private, gitignored, never in a clean clone), read them first when they are relevant to the task.
 3. Treat `.agent/` as the source of truth.
 4. Resolve a command or skill with `python3 system/scripts/harness_registry.py resolve <target>`.
 5. Read the selected workflow or skill, then load no more than five directly relevant candidate sources. Never load a candidate list wholesale or invoke a second router.

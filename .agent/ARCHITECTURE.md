@@ -19,6 +19,18 @@
 - `MANIFEST.json`, `command-registry.lite.json`, `rules/ROUTING.md`, `CODEX_COMMANDS.md`, runtime adapters, and compatibility documentation are generated views.
 - `.beats/model-policy.json` is ignored local state for explicit, evaluated model promotions.
 
+## Three-Layer Vault Model
+
+| Layer | Location | Syncs? | Contents |
+| --- | --- | --- | --- |
+| Canonical content | Numbered vault folders (`0. Incoming` - `9. SOPs`) | Yes - the shared vault | Company, product, meeting, people, tracker, and client evidence as Markdown |
+| Canonical contract | `.agent/` | Yes - with the vault | Agents, skills, workflows, rules, and the command registry every runtime loads |
+| Machine state | `.beats/` | Never | Per-machine secrets, caches, diagnostics, and evaluated model promotions; gitignored and privacy-guard enforced |
+
+Capture is write-once/read-many (`.agent/rules/WRITE_ONCE_READ_MANY.md`): the agent
+with source access writes the note once into the canonical folders; every other
+runtime or desktop surface reads it from the vault instead of re-pulling the source.
+
 ## Execution Profiles
 
 | Profile | Intent | Default model |

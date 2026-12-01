@@ -7,7 +7,7 @@ description: Create, normalize, organize, and validate privacy-safe SOPs, runboo
 
 ## Storage Contract
 
-Real SOP content goes under `6. SOPs/` and is local-only.
+Real SOP content goes under `9. SOPs/` and is local-only.
 
 Tracked toolkit skeletons go under:
 
@@ -24,7 +24,7 @@ Never store sensitive, stakeholder-specific, customer-specific, or meeting-speci
 Use domain-first routing:
 
 ```text
-6. SOPs/
+9. SOPs/
   company/
     product-ops/
       release-management/
@@ -52,7 +52,7 @@ Choose the smallest useful artifact set:
 1. Identify audience: product manager, program manager, consultant, CTT/release team, or leadership operator.
 2. Extract the stable process from the source material.
 3. Separate reusable process from one-time example details.
-4. Route the SOP to `6. SOPs/<domain>/<type>/<process>/`.
+4. Route the SOP to `9. SOPs/<domain>/<type>/<process>/`.
 5. Use templates from `.agent/templates/sops/` when creating new artifacts.
 6. Keep source systems read-only.
 7. Validate privacy with `git check-ignore` for real SOP content.
@@ -100,7 +100,7 @@ Each worked example must clearly say:
 
 * It is an example, not the reusable SOP.
 * It may contain local-only sensitive detail.
-* It should remain under `6. SOPs/` and ignored by git.
+* It should remain under `9. SOPs/` and ignored by git.
 
 ## Privacy Validation
 
